@@ -13,6 +13,7 @@
 		A10000000000000000000005 /* DownloadCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* DownloadCommand.swift */; };
 		A10000000000000000000006 /* AnalysisTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* AnalysisTypes.swift */; };
 		A10000000000000000000007 /* TranscriptAligner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* TranscriptAligner.swift */; };
+		A10000000000000000000008 /* SlideChangeDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* SlideChangeDetector.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -24,6 +25,7 @@
 		A20000000000000000000006 /* DownloadCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadCommand.swift; sourceTree = "<group>"; };
 		A20000000000000000000007 /* AnalysisTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisTypes.swift; sourceTree = "<group>"; };
 		A20000000000000000000008 /* TranscriptAligner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptAligner.swift; sourceTree = "<group>"; };
+		A20000000000000000000009 /* SlideChangeDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlideChangeDetector.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -53,6 +55,7 @@
 				A20000000000000000000006 /* DownloadCommand.swift */,
 				A20000000000000000000007 /* AnalysisTypes.swift */,
 				A20000000000000000000008 /* TranscriptAligner.swift */,
+				A20000000000000000000009 /* SlideChangeDetector.swift */,
 				A20000000000000000000005 /* Assets.xcassets */,
 			);
 			path = Converter;
@@ -132,6 +135,7 @@
 				A10000000000000000000005 /* DownloadCommand.swift in Sources */,
 				A10000000000000000000006 /* AnalysisTypes.swift in Sources */,
 				A10000000000000000000007 /* TranscriptAligner.swift in Sources */,
+				A10000000000000000000008 /* SlideChangeDetector.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
