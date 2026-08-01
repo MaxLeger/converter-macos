@@ -194,8 +194,11 @@ struct ContentView: View {
             Spacer()
 
             if downloadModel.isRunning {
-                Button("Cancel Download", role: .destructive) { downloadModel.cancel() }
+                Button(downloadModel.isCancelling ? "Cancelling…" : "Cancel Download", role: .destructive) {
+                    downloadModel.cancel()
+                }
                     .buttonStyle(.bordered)
+                    .disabled(downloadModel.isCancelling)
             }
 
             Button {

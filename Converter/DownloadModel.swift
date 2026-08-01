@@ -15,6 +15,7 @@ final class DownloadModel: ObservableObject {
     @Published var logText = ""
     @Published var progress = 0.0
     @Published var isRunning = false
+    @Published private(set) var isCancelling = false
     @Published var isShowingAlert = false
     @Published var alertMessage = ""
     @Published private(set) var completedArtifacts: [DownloadedArtifact] = []
@@ -63,6 +64,7 @@ final class DownloadModel: ObservableObject {
         progress = 0
         statusText = "Starting…"
         isRunning = true
+        isCancelling = false
         pendingDownloadedPaths = []
         let runID = UUID()
         activeRunID = runID
@@ -86,18 +88,21 @@ final class DownloadModel: ObservableObject {
     }
 
     func cancel() {
+        guard isRunning, !isCancelling else { return }
+        isCancelling = true
         activeProcess?.terminate()
-        activeProcess = nil
-        activeRunID = nil
         appendLog("\nCancelled by user.")
-        statusText = "Cancelled"
-        isRunning = false
+        statusText = "Cancelling…"
         progress = 0
         pendingDownloadedPaths = []
     }
 
     private func runProcess(executable: String, arguments: [String], runID: UUID) async {
         guard activeRunID == runID else { return }
+        guard !isCancelling else {
+            finishCancelledRun(runID: runID)
+            return
+        }
         let process = Process()
         let pipe = Pipe()
         process.executableURL = URL(fileURLWithPath: executable)
@@ -125,6 +130,10 @@ final class DownloadModel: ObservableObject {
             _ = await reader.result
 
             guard activeRunID == runID else { return }
+            if isCancelling {
+                finishCancelledRun(runID: runID)
+                return
+            }
             if process.terminationStatus == 0 {
                 publishCompletedArtifacts()
                 progress = 1
@@ -138,6 +147,10 @@ final class DownloadModel: ObservableObject {
             }
         } catch {
             guard activeRunID == runID else { return }
+            if isCancelling {
+                finishCancelledRun(runID: runID)
+                return
+            }
             statusText = "Failed"
             appendLog("\nUnable to launch yt-dlp: \(error.localizedDescription)")
             showAlert("Unable to launch yt-dlp: \(error.localizedDescription)")
@@ -147,11 +160,12 @@ final class DownloadModel: ObservableObject {
             activeProcess = nil
             activeRunID = nil
             isRunning = false
+            isCancelling = false
         }
     }
 
     private func handleOutput(_ line: String, runID: UUID) {
-        guard activeRunID == runID else { return }
+        guard activeRunID == runID, !isCancelling else { return }
         if let path = DownloadOutputParser.finalPath(from: line) {
             pendingDownloadedPaths.append(path)
             appendLog("Saved: \(URL(fileURLWithPath: path).lastPathComponent)")
@@ -193,6 +207,17 @@ final class DownloadModel: ObservableObject {
         if discovered.isEmpty {
             appendLog("The download completed, but yt-dlp did not report a reusable local path.")
         }
+        pendingDownloadedPaths = []
+    }
+
+    private func finishCancelledRun(runID: UUID) {
+        guard activeRunID == runID else { return }
+        activeProcess = nil
+        activeRunID = nil
+        isRunning = false
+        isCancelling = false
+        statusText = "Cancelled"
+        progress = 0
         pendingDownloadedPaths = []
     }
 
