@@ -80,37 +80,18 @@ final class MediaAdapterTests: XCTestCase {
             destination: imageURL,
             format: .jpeg
         )
-        let slide = SlideFrame(
-            id: 0,
-            startTime: 0,
-            endTime: 5,
-            representativeTime: 1,
-            imageFilename: imageURL.lastPathComponent,
-            perceptualHash: 0,
-            changeScore: 0,
-            ocrText: "",
-            ocrConfidence: nil
-        )
-
-        let result: [SlideFrame]
+        let result: FrameTextRecognition
         do {
-            result = try await VisionFrameOCRService().recognize(
-                slides: [slide],
-                in: root
-            ) { _ in }
+            result = try VisionTextRecognizer().recognizeText(at: imageURL)
         } catch {
             if isRestrictedMediaRuntime(error) {
-                throw XCTSkip("Codex's restricted runtime blocks Vision pixel buffers.")
+                throw XCTSkip("Codex's restricted runtime blocks Vision text recognition.")
             }
             throw error
         }
 
-        if result[0].ocrText.isEmpty, result[0].ocrConfidence == nil {
-            throw XCTSkip("Codex's restricted runtime blocks Vision text recognition.")
-        }
-
-        XCTAssertTrue(result[0].ocrText.uppercased().contains("ARCHITECTURE"))
-        XCTAssertNotNil(result[0].ocrConfidence)
+        XCTAssertTrue(result.text.uppercased().contains("ARCHITECTURE"))
+        XCTAssertNotNil(result.confidence)
     }
 
     func testOCRFailureIsNonfatalPerSlide() async throws {
