@@ -77,6 +77,26 @@ final class AnalysisModelTests: XCTestCase {
         try await waitUntil { model.state == .cancelled }
     }
 
+    func testCancellationAfterCommittedExportStillCompletes() async throws {
+        let runner = LateCancellationCommittedRunner()
+        let model = AnalysisModel(pipelineFactory: { runner })
+        model.select(URL(fileURLWithPath: "/tmp/Layered Demo.mp4"))
+        model.start()
+        while !(await runner.hasStarted) {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+
+        model.cancel()
+        await runner.finishWithCommittedExport()
+        try await waitUntil {
+            model.state == .completed || model.state == .cancelled
+        }
+
+        XCTAssertEqual(model.state, .completed)
+        XCTAssertEqual(model.exportURL?.lastPathComponent, "Committed Analysis")
+        XCTAssertTrue(model.canRevealExport)
+    }
+
     private func waitUntil(
         timeout: Duration = .seconds(2),
         condition: @escaping @MainActor () -> Bool
@@ -90,6 +110,34 @@ final class AnalysisModelTests: XCTestCase {
             }
             try await Task.sleep(for: .milliseconds(10))
         }
+    }
+}
+
+private actor LateCancellationCommittedRunner: AnalysisRunning {
+    private(set) var hasStarted = false
+    private var continuation: CheckedContinuation<AnalysisCompletion, Error>?
+
+    func run(
+        source: URL,
+        progress: @escaping @Sendable (AnalysisProgress) async -> Void
+    ) async throws -> AnalysisCompletion {
+        hasStarted = true
+        await progress(AnalysisProgress(stage: .export, fraction: 0.92, message: "Exporting"))
+        return try await withCheckedThrowingContinuation { continuation in
+            self.continuation = continuation
+        }
+    }
+
+    func cancel() async { }
+
+    func finishWithCommittedExport() {
+        continuation?.resume(
+            returning: AnalysisCompletion(
+                exportURL: URL(fileURLWithPath: "/tmp/Committed Analysis", isDirectory: true),
+                result: TestFixtures.analysisResult()
+            )
+        )
+        continuation = nil
     }
 }
 

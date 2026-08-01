@@ -33,9 +33,9 @@ let slides = [
         eyebrow: "COMBINED CONTEXT",
         title: "Speech + Slides",
         bullets: [
-            "Read text from one representative slide",
+            "Attempt optional OCR on each representative image",
             "Align each transcript segment by time",
-            "Build notes from both sources together"
+            "Keep the image and transcript authoritative"
         ],
         accent: NSColor(calibratedRed: 0.80, green: 0.43, blue: 0.91, alpha: 1)
     ),
@@ -43,9 +43,9 @@ let slides = [
         eyebrow: "PORTABLE RESULTS",
         title: "Ready to Export",
         bullets: [
-            "Timestamped TXT, JSON, and SRT transcript",
-            "Slide images, OCR, and aligned timeline",
-            "Readable Markdown notes and full analysis JSON"
+            "Complete chronological transcript.json",
+            "Aligned timeline in aligned.json",
+            "Only referenced slide images, with optional OCR"
         ],
         accent: NSColor(calibratedRed: 0.96, green: 0.56, blue: 0.22, alpha: 1)
     )

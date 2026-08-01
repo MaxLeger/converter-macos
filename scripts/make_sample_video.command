@@ -20,8 +20,8 @@ xcrun swift \
 narration=(
   "Converter keeps download and analysis separate. After a media file is saved, you can start a private local analysis whenever you are ready."
   "The visual timeline samples only one small frame per second. Perceptual hashes, color histograms, and luma differences identify stable slide changes without heavy frame by frame vision inference."
-  "Converter reads each representative slide and aligns the timestamped transcript with the slide interval that was active while the speaker was talking."
-  "The export includes transcript text, subtitles and JSON, slide images and optical character recognition, the aligned timeline, full analysis data, and readable Markdown notes."
+  "Converter aligns the complete timestamped transcript with each referenced representative slide. Optional optical character recognition can add searchable metadata, while the image and transcript remain authoritative."
+  "The published folder contains transcript dot JSON, aligned dot JSON, and only the slide images referenced by the aligned timeline. Optical character recognition, when available, stays optional metadata."
 )
 
 for index in {1..4}; do

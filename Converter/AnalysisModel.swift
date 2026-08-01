@@ -113,7 +113,8 @@ final class AnalysisModel: ObservableObject {
                     let completion = try await pipeline.run(source: selectedURL) { [weak self] update in
                         await self?.apply(update, runID: runID)
                     }
-                    try Task.checkCancellation()
+                    // A returned completion proves the export crossed its atomic publication
+                    // commit point. A cancellation arriving afterward must not hide that export.
                     self.finish(completion, runID: runID)
                 } catch is CancellationError {
                     self.finishCancelled(runID: runID)

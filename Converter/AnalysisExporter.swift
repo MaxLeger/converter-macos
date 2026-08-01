@@ -5,7 +5,8 @@ enum AnalysisExporter {
         result: AnalysisResult,
         stagedSlides: [URL],
         beside sourceURL: URL,
-        now: Date = Date()
+        now: Date = Date(),
+        beforePublicationCommit: () -> Void = { }
     ) throws -> URL {
         try Task.checkCancellation()
         let manager = FileManager.default
@@ -76,14 +77,18 @@ enum AnalysisExporter {
                 _ = try JSONSerialization.jsonObject(with: data)
             }
 
-            try Task.checkCancellation()
             let destination = uniqueDestination(
                 parent: parent,
                 sourceURL: sourceURL,
                 now: now,
                 manager: manager
             )
-            try manager.moveItem(at: staging, to: destination)
+            beforePublicationCommit()
+            try commitPublication(
+                staging: staging,
+                destination: destination,
+                manager: manager
+            )
             published = true
             return destination
         } catch is CancellationError {
@@ -95,6 +100,17 @@ enum AnalysisExporter {
                 "Unable to export the analysis: \(error.localizedDescription)"
             )
         }
+    }
+
+    private static func commitPublication(
+        staging: URL,
+        destination: URL,
+        manager: FileManager
+    ) throws {
+        // Cancellation wins until this check. The atomic move immediately after it is the
+        // publication commit point; once it succeeds, callers must preserve the success.
+        try Task.checkCancellation()
+        try manager.moveItem(at: staging, to: destination)
     }
 
     private static func writeJSON<Value: Encodable>(

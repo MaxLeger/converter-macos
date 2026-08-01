@@ -142,6 +142,49 @@ final class AnalysisExporterTests: XCTestCase {
         XCTAssertTrue(published.isEmpty)
     }
 
+    func testCancellationBeforePublicationCommitLeavesNoExport() async throws {
+        let root = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let source = root.appendingPathComponent("Demo.mp4")
+        try Data().write(to: source)
+        let stagedSlide = root.appendingPathComponent("slide-001.jpg")
+        try Data([0xFF, 0xD8, 0xFF, 0xD9]).write(to: stagedSlide)
+        let reachedCommit = DispatchSemaphore(value: 0)
+        let resumeCommit = DispatchSemaphore(value: 0)
+        defer { resumeCommit.signal() }
+
+        let task = Task.detached {
+            try AnalysisExporter.export(
+                result: TestFixtures.analysisResult(),
+                stagedSlides: [stagedSlide],
+                beside: source,
+                now: Date(timeIntervalSince1970: 0),
+                beforePublicationCommit: {
+                    reachedCommit.signal()
+                    resumeCommit.wait()
+                }
+            )
+        }
+
+        XCTAssertEqual(reachedCommit.wait(timeout: .now() + 2), .success)
+        task.cancel()
+        resumeCommit.signal()
+
+        do {
+            _ = try await task.value
+            XCTFail("Expected cancellation before publication")
+        } catch is CancellationError {
+            // Expected: cancellation wins until the atomic publication commit begins.
+        }
+
+        let entries = try FileManager.default.contentsOfDirectory(
+            at: root,
+            includingPropertiesForKeys: [.isDirectoryKey]
+        )
+        XCTAssertFalse(entries.contains { $0.lastPathComponent.hasPrefix("Demo Analysis ") })
+        XCTAssertFalse(entries.contains { $0.lastPathComponent.hasPrefix(".converter-analysis-") })
+    }
+
     private func makeTemporaryDirectory() throws -> URL {
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("ConverterExporterTests-\(UUID().uuidString)", isDirectory: true)

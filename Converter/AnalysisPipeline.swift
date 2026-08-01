@@ -23,6 +23,7 @@ struct DefaultTranscriptAlignmentService: TranscriptAligning {
 }
 
 protocol AnalysisExporting: Sendable {
+    /// Returns only after the staged analysis has been atomically published.
     func export(
         result: AnalysisResult,
         stagedSlides: [URL],
@@ -221,8 +222,9 @@ actor AnalysisPipeline: AnalysisRunning {
             stagedSlides: stagedSlides,
             beside: source
         )
+        let completion = AnalysisCompletion(exportURL: exportURL, result: result)
         await relay.report(.complete, fraction: 1, message: "Analysis complete")
-        return AnalysisCompletion(exportURL: exportURL, result: result)
+        return completion
     }
 
     func cancel() async {
