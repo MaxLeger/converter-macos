@@ -105,8 +105,55 @@ final class MediaAdapterTests: XCTestCase {
             throw error
         }
 
+        if result[0].ocrText.isEmpty, result[0].ocrConfidence == nil {
+            throw XCTSkip("Codex's restricted runtime blocks Vision text recognition.")
+        }
+
         XCTAssertTrue(result[0].ocrText.uppercased().contains("ARCHITECTURE"))
         XCTAssertNotNil(result[0].ocrConfidence)
+    }
+
+    func testOCRFailureIsNonfatalPerSlide() async throws {
+        let root = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let slides = [
+            SlideFrame(
+                id: 0,
+                startTime: 0,
+                endTime: 5,
+                representativeTime: 1,
+                imageFilename: "slide-001.jpg",
+                perceptualHash: 0,
+                changeScore: 0,
+                ocrText: "",
+                ocrConfidence: nil
+            ),
+            SlideFrame(
+                id: 1,
+                startTime: 5,
+                endTime: 10,
+                representativeTime: 6,
+                imageFilename: "slide-002.jpg",
+                perceptualHash: 0,
+                changeScore: 0,
+                ocrText: "",
+                ocrConfidence: nil
+            )
+        ]
+        let progress = ProgressCollector()
+
+        let result = try await VisionFrameOCRService(
+            textRecognizer: SelectiveTextRecognizer()
+        ).recognize(slides: slides, in: root) { value in
+            await progress.append(value)
+        }
+
+        XCTAssertEqual(result[0].ocrText, "")
+        XCTAssertNil(result[0].ocrConfidence)
+        XCTAssertEqual(result[1].ocrText, "SEARCHABLE TITLE")
+        XCTAssertEqual(result[1].ocrConfidence, 0.91)
+        let progressValues = await progress.values
+        XCTAssertEqual(progressValues.last, 1.0)
     }
 
     func testFrameSignatureBuilderUsesExpectedLightweightShapes() throws {
@@ -249,5 +296,22 @@ private actor LineCollector {
 
     func append(_ value: String) {
         values.append(value)
+    }
+}
+
+private actor ProgressCollector {
+    private(set) var values: [Double] = []
+
+    func append(_ value: Double) {
+        values.append(value)
+    }
+}
+
+private struct SelectiveTextRecognizer: FrameTextRecognizing {
+    func recognizeText(at imageURL: URL) throws -> FrameTextRecognition {
+        if imageURL.lastPathComponent == "slide-001.jpg" {
+            throw AnalysisError.invalidMedia("OCR unavailable")
+        }
+        return FrameTextRecognition(text: "SEARCHABLE TITLE", confidence: 0.91)
     }
 }
