@@ -26,21 +26,6 @@ enum TestFixtures {
 
     static func analysisResult(createdAt: Date = Date(timeIntervalSince1970: 0)) -> AnalysisResult {
         let section = alignedSection
-        let digestSection = DigestSection(
-            id: 0,
-            startTime: 0,
-            endTime: 12,
-            title: "Architecture",
-            summary: "The system separates downloading from local analysis.",
-            keyPoints: ["Processing stays local."]
-        )
-        let digest = VideoDigest(
-            title: "Demo",
-            overview: "A layered local analysis pipeline.",
-            keyPoints: ["Processing stays local."],
-            sections: [digestSection],
-            generationMode: .deterministic
-        )
         return AnalysisResult(
             schemaVersion: 1,
             sourceFilename: "Demo.mp4",
@@ -51,7 +36,6 @@ enum TestFixtures {
             transcript: section.transcriptSegments,
             slides: [section.slide],
             alignedSections: [section],
-            digest: digest,
             warnings: []
         )
     }
@@ -78,7 +62,6 @@ enum TestFixtures {
             transcript: transcript,
             slides: base.slides,
             alignedSections: [aligned],
-            digest: base.digest,
             warnings: base.warnings
         )
     }
@@ -100,7 +83,6 @@ enum TestFixtures {
             transcript: result.transcript,
             slides: result.slides,
             alignedSections: [aligned],
-            digest: result.digest,
             warnings: result.warnings
         )
     }

@@ -32,6 +32,9 @@ final class AnalysisModelTests: XCTestCase {
         XCTAssertEqual(completedRunCount, 1)
         XCTAssertEqual(model.progress, 1)
         XCTAssertEqual(model.exportURL?.lastPathComponent, "Demo Analysis")
+        XCTAssertEqual(model.result?.transcript.count, 1)
+        XCTAssertEqual(model.result?.slides.count, 1)
+        XCTAssertEqual(model.result?.alignedSections.count, 1)
         XCTAssertFalse(model.isRunning)
     }
 

@@ -19,12 +19,13 @@ final class AnalysisPipelineTests: XCTestCase {
         let stages = await recorder.stages
         XCTAssertEqual(
             stages,
-            [.validate, .prepareAudio, .transcribe, .detectSlides, .ocr, .align, .digest, .export]
+            [.validate, .prepareAudio, .transcribe, .detectSlides, .ocr, .align, .export]
         )
         let fractions = await progress.values.map(\.fraction)
         XCTAssertEqual(fractions, fractions.sorted())
         XCTAssertEqual(fractions.last, 1)
         XCTAssertEqual(completion.result.transcript.count, 1)
+        XCTAssertEqual(completion.result.slides.count, 1)
         XCTAssertEqual(completion.result.alignedSections.count, 1)
         XCTAssertTrue(FileManager.default.fileExists(atPath: completion.exportURL.path))
     }
@@ -42,7 +43,6 @@ final class AnalysisPipelineTests: XCTestCase {
             slideDetector: FakeSlideDetector(recorder: recorder),
             ocrService: FakeOCRService(recorder: recorder),
             alignmentService: FakeAlignmentService(recorder: recorder),
-            digestGenerator: FakeDigestGenerator(recorder: recorder),
             exporter: FakePipelineExporter(recorder: recorder)
         )
 
@@ -58,7 +58,6 @@ final class AnalysisPipelineTests: XCTestCase {
         } catch is CancellationError {
             let stages = await recorder.stages
             XCTAssertTrue(stages.contains(.transcribe))
-            XCTAssertFalse(stages.contains(.digest))
             XCTAssertFalse(stages.contains(.export))
         }
     }
@@ -95,7 +94,6 @@ final class AnalysisPipelineTests: XCTestCase {
             slideDetector: FakeSlideDetector(recorder: recorder),
             ocrService: FakeOCRService(recorder: recorder),
             alignmentService: FakeAlignmentService(recorder: recorder),
-            digestGenerator: FakeDigestGenerator(recorder: recorder),
             exporter: FakePipelineExporter(recorder: recorder)
         )
     }
@@ -244,30 +242,6 @@ private struct FakeOCRService: FrameOCRing {
             value.ocrConfidence = 0.98
             return value
         }
-    }
-}
-
-private struct FakeDigestGenerator: DigestGenerating {
-    let recorder: PipelineStageRecorder
-
-    func generate(from sections: [AlignedSection], title: String) async throws -> VideoDigest {
-        await recorder.record(.digest)
-        return VideoDigest(
-            title: title,
-            overview: "Local layered analysis.",
-            keyPoints: ["Local"],
-            sections: sections.map {
-                DigestSection(
-                    id: $0.id,
-                    startTime: $0.slide.startTime,
-                    endTime: $0.slide.endTime,
-                    title: $0.slide.ocrText,
-                    summary: $0.transcriptSegments.map(\.text).joined(separator: " "),
-                    keyPoints: ["Local"]
-                )
-            },
-            generationMode: .deterministic
-        )
     }
 }
 

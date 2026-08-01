@@ -60,7 +60,6 @@ actor AnalysisPipeline: AnalysisRunning {
     private let slideDetector: any SlideDetecting
     private let ocrService: any FrameOCRing
     private let alignmentService: any TranscriptAligning
-    private let digestGenerator: any DigestGenerating
     private let exporter: any AnalysisExporting
 
     init(
@@ -70,7 +69,6 @@ actor AnalysisPipeline: AnalysisRunning {
         slideDetector: any SlideDetecting,
         ocrService: any FrameOCRing,
         alignmentService: any TranscriptAligning = DefaultTranscriptAlignmentService(),
-        digestGenerator: any DigestGenerating,
         exporter: any AnalysisExporting
     ) {
         self.inspector = inspector
@@ -79,7 +77,6 @@ actor AnalysisPipeline: AnalysisRunning {
         self.slideDetector = slideDetector
         self.ocrService = ocrService
         self.alignmentService = alignmentService
-        self.digestGenerator = digestGenerator
         self.exporter = exporter
     }
 
@@ -91,7 +88,6 @@ actor AnalysisPipeline: AnalysisRunning {
             transcriber: AppleSpeechTranscriber(),
             slideDetector: AVSlideDetector(),
             ocrService: VisionFrameOCRService(),
-            digestGenerator: LocalDigestGenerator(),
             exporter: AtomicAnalysisExporter()
         )
     }
@@ -194,25 +190,12 @@ actor AnalysisPipeline: AnalysisRunning {
         }
 
         try Task.checkCancellation()
-        await relay.report(.align, fraction: 0.81, message: "Aligning speech and visuals…")
+        await relay.report(.align, fraction: 0.86, message: "Aligning speech and visuals…")
         let aligned = try await alignmentService.align(
             transcript: transcription.segments,
             slides: slides,
             duration: info.duration
         )
-
-        await relay.report(.digest, fraction: 0.84, message: "Writing the digest…")
-        let title = source.deletingPathExtension().lastPathComponent
-        let digest = try await digestGenerator.generate(from: aligned, title: title)
-        if digest.generationMode == .deterministic {
-            warnings.append(
-                AnalysisWarning(
-                    code: "deterministic-digest",
-                    message: "The on-device language model was unavailable; extractive notes were used."
-                )
-            )
-        }
-        await relay.report(.digest, fraction: 0.95, message: "Digest ready")
 
         let result = AnalysisResult(
             schemaVersion: 1,
@@ -224,7 +207,6 @@ actor AnalysisPipeline: AnalysisRunning {
             transcript: transcription.segments,
             slides: slides,
             alignedSections: aligned,
-            digest: digest,
             warnings: warnings
         )
         let stagedSlides = slides.compactMap { slide -> URL? in
@@ -233,7 +215,7 @@ actor AnalysisPipeline: AnalysisRunning {
         }
 
         try Task.checkCancellation()
-        await relay.report(.export, fraction: 0.96, message: "Exporting files…")
+        await relay.report(.export, fraction: 0.92, message: "Exporting comprehension package…")
         let exportURL = try await exporter.export(
             result: result,
             stagedSlides: stagedSlides,

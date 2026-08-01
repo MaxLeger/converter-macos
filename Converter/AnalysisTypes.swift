@@ -38,7 +38,6 @@ enum AnalysisStage: String, Codable, CaseIterable, Sendable {
     case detectSlides
     case ocr
     case align
-    case digest
     case export
     case complete
 }
@@ -81,28 +80,6 @@ struct AlignedSection: Codable, Hashable, Identifiable, Sendable {
     let transcriptSegments: [TranscriptSegment]
 }
 
-enum DigestGenerationMode: String, Codable, Sendable {
-    case foundationModels
-    case deterministic
-}
-
-struct DigestSection: Codable, Hashable, Identifiable, Sendable {
-    let id: Int
-    let startTime: Double
-    let endTime: Double
-    let title: String
-    let summary: String
-    let keyPoints: [String]
-}
-
-struct VideoDigest: Codable, Hashable, Sendable {
-    let title: String
-    let overview: String
-    let keyPoints: [String]
-    let sections: [DigestSection]
-    let generationMode: DigestGenerationMode
-}
-
 struct AnalysisWarning: Codable, Hashable, Identifiable, Sendable {
     let code: String
     let message: String
@@ -120,7 +97,6 @@ struct AnalysisResult: Codable, Sendable {
     let transcript: [TranscriptSegment]
     let slides: [SlideFrame]
     let alignedSections: [AlignedSection]
-    let digest: VideoDigest
     let warnings: [AnalysisWarning]
 }
 

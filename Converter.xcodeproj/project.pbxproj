@@ -14,7 +14,6 @@
 		A10000000000000000000006 /* AnalysisTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* AnalysisTypes.swift */; };
 		A10000000000000000000007 /* TranscriptAligner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* TranscriptAligner.swift */; };
 		A10000000000000000000008 /* SlideChangeDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* SlideChangeDetector.swift */; };
-		A10000000000000000000009 /* DigestGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* DigestGenerator.swift */; };
 		A10000000000000000000010 /* AnalysisExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011 /* AnalysisExporter.swift */; };
 		A10000000000000000000011 /* ProcessRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012 /* ProcessRunner.swift */; };
 		A10000000000000000000012 /* MediaInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013 /* MediaInspector.swift */; };
@@ -35,7 +34,6 @@
 		A20000000000000000000007 /* AnalysisTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisTypes.swift; sourceTree = "<group>"; };
 		A20000000000000000000008 /* TranscriptAligner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptAligner.swift; sourceTree = "<group>"; };
 		A20000000000000000000009 /* SlideChangeDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlideChangeDetector.swift; sourceTree = "<group>"; };
-		A20000000000000000000010 /* DigestGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DigestGenerator.swift; sourceTree = "<group>"; };
 		A20000000000000000000011 /* AnalysisExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisExporter.swift; sourceTree = "<group>"; };
 		A20000000000000000000012 /* ProcessRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessRunner.swift; sourceTree = "<group>"; };
 		A20000000000000000000013 /* MediaInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaInspector.swift; sourceTree = "<group>"; };
@@ -74,7 +72,6 @@
 				A20000000000000000000007 /* AnalysisTypes.swift */,
 				A20000000000000000000008 /* TranscriptAligner.swift */,
 				A20000000000000000000009 /* SlideChangeDetector.swift */,
-				A20000000000000000000010 /* DigestGenerator.swift */,
 				A20000000000000000000011 /* AnalysisExporter.swift */,
 				A20000000000000000000012 /* ProcessRunner.swift */,
 				A20000000000000000000013 /* MediaInspector.swift */,
@@ -163,7 +160,6 @@
 				A10000000000000000000006 /* AnalysisTypes.swift in Sources */,
 				A10000000000000000000007 /* TranscriptAligner.swift in Sources */,
 				A10000000000000000000008 /* SlideChangeDetector.swift in Sources */,
-				A10000000000000000000009 /* DigestGenerator.swift in Sources */,
 				A10000000000000000000010 /* AnalysisExporter.swift in Sources */,
 				A10000000000000000000011 /* ProcessRunner.swift in Sources */,
 				A10000000000000000000012 /* MediaInspector.swift in Sources */,

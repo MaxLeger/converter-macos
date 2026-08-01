@@ -289,9 +289,9 @@ struct ContentView: View {
             return "Select a completed download above, or choose any local audio/video file."
         }
         if analysisModel.selectedHasVideo {
-            return "Transcript, slide changes, OCR, alignment, and combined notes"
+            return "Transcript, slide changes, OCR, and alignment"
         }
-        return "Audio files produce a timestamped transcript and transcript-based notes"
+        return "Audio files produce a timestamped transcript"
     }
 
     private var analysisStatus: some View {
@@ -336,7 +336,6 @@ struct ContentView: View {
             HStack(spacing: 22) {
                 Label("\(result.transcript.count) transcript segments", systemImage: "captions.bubble")
                 Label("\(result.slides.count) visual sections", systemImage: "rectangle.on.rectangle")
-                Label("\(result.digest.sections.count) note sections", systemImage: "doc.text")
                 Spacer()
             }
             .font(.caption)
@@ -420,8 +419,7 @@ struct ContentView: View {
         case .detectSlides: return "Finding slide changes"
         case .ocr: return "Reading slides"
         case .align: return "Aligning timeline"
-        case .digest: return "Writing notes"
-        case .export: return "Exporting"
+        case .export: return "Packaging lecture"
         case .complete: return "Complete"
         }
     }
