@@ -17,8 +17,10 @@ final class DownloadModel: ObservableObject {
     @Published var isRunning = false
     @Published var isShowingAlert = false
     @Published var alertMessage = ""
+    @Published private(set) var completedArtifacts: [DownloadedArtifact] = []
 
     private var activeProcess: Process?
+    private var pendingDownloadedPaths: [String] = []
 
     init() {
         outputFolder = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
@@ -59,43 +61,20 @@ final class DownloadModel: ObservableObject {
         progress = 0
         statusText = "Starting…"
         isRunning = true
+        pendingDownloadedPaths = []
 
-        let outputTemplate = outputFolder
-            .appendingPathComponent("%(title)s [%(id)s].%(ext)s")
-            .path
-
-        var arguments = [
-            "--newline",
-            "--progress",
-            "--no-warnings",
-            "--output", outputTemplate
-        ]
-
-        switch selectedFormat {
-        case .mp3:
-            arguments.append(contentsOf: [
-                "--extract-audio",
-                "--audio-format", "mp3",
-                "--audio-quality", selectedAudioQuality.ytDLPValue
-            ])
-        case .mp4:
-            arguments.append(contentsOf: [
-                "--format", selectedVideoQuality.ytDLPFormat,
-                "--merge-output-format", "mp4",
-                "--remux-video", "mp4"
-            ])
-        }
-
-        if !allowPlaylist {
-            arguments.append("--no-playlist")
-        }
-        if embedMetadata {
-            arguments.append("--embed-metadata")
-        }
-        if embedThumbnail {
-            arguments.append(contentsOf: ["--embed-thumbnail", "--convert-thumbnails", "jpg"])
-        }
-        arguments.append(cleanedURL)
+        let arguments = DownloadCommandBuilder.arguments(
+            options: DownloadOptions(
+                url: cleanedURL,
+                outputFolder: outputFolder,
+                format: selectedFormat,
+                audioQuality: selectedAudioQuality,
+                videoQuality: selectedVideoQuality,
+                allowPlaylist: allowPlaylist,
+                embedMetadata: embedMetadata,
+                embedThumbnail: embedThumbnail
+            )
+        )
 
         Task {
             await runProcess(executable: ytDLP, arguments: arguments)
@@ -108,6 +87,7 @@ final class DownloadModel: ObservableObject {
         statusText = "Cancelled"
         isRunning = false
         progress = 0
+        pendingDownloadedPaths = []
     }
 
     private func runProcess(executable: String, arguments: [String]) async {
@@ -138,6 +118,7 @@ final class DownloadModel: ObservableObject {
             _ = await reader.result
 
             if process.terminationStatus == 0 {
+                publishCompletedArtifacts()
                 progress = 1
                 statusText = "Complete"
                 appendLog("\nFinished successfully.")
@@ -158,6 +139,12 @@ final class DownloadModel: ObservableObject {
     }
 
     private func handleOutput(_ line: String) {
+        if let path = DownloadOutputParser.finalPath(from: line) {
+            pendingDownloadedPaths.append(path)
+            appendLog("Saved: \(URL(fileURLWithPath: path).lastPathComponent)")
+            return
+        }
+
         appendLog(line)
         if let parsed = ProgressParser.percentage(from: line) {
             progress = parsed / 100.0
@@ -178,13 +165,31 @@ final class DownloadModel: ObservableObject {
         logText += logText.isEmpty ? line : "\n\(line)"
     }
 
+    private func publishCompletedArtifacts() {
+        let manager = FileManager.default
+        let discovered = pendingDownloadedPaths
+            .map { URL(fileURLWithPath: $0).standardizedFileURL }
+            .filter { manager.fileExists(atPath: $0.path) }
+            .map(DownloadedArtifact.init(url:))
+
+        for artifact in discovered.reversed()
+            where !completedArtifacts.contains(where: { $0.id == artifact.id }) {
+            completedArtifacts.insert(artifact, at: 0)
+        }
+
+        if discovered.isEmpty {
+            appendLog("The download completed, but yt-dlp did not report a reusable local path.")
+        }
+        pendingDownloadedPaths = []
+    }
+
     private func showAlert(_ message: String) {
         alertMessage = message
         isShowingAlert = true
     }
 }
 
-enum OutputFormat: String, CaseIterable, Identifiable {
+enum OutputFormat: String, CaseIterable, Identifiable, Sendable {
     case mp3
     case mp4
 
@@ -192,7 +197,7 @@ enum OutputFormat: String, CaseIterable, Identifiable {
     var title: String { rawValue.uppercased() }
 }
 
-enum AudioQuality: String, CaseIterable, Identifiable {
+enum AudioQuality: String, CaseIterable, Identifiable, Sendable {
     case kbps128
     case kbps192
     case kbps256
@@ -219,7 +224,7 @@ enum AudioQuality: String, CaseIterable, Identifiable {
     }
 }
 
-enum VideoQuality: String, CaseIterable, Identifiable {
+enum VideoQuality: String, CaseIterable, Identifiable, Sendable {
     case best
     case p1080
     case p720
