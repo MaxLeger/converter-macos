@@ -21,6 +21,8 @@
 		A10000000000000000000013 /* LocalTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* LocalTranscriber.swift */; };
 		A10000000000000000000014 /* SlideDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* SlideDetector.swift */; };
 		A10000000000000000000015 /* FrameOCRService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* FrameOCRService.swift */; };
+		A10000000000000000000016 /* AnalysisPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000017 /* AnalysisPipeline.swift */; };
+		A10000000000000000000017 /* AnalysisModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000018 /* AnalysisModel.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -40,6 +42,8 @@
 		A20000000000000000000014 /* LocalTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalTranscriber.swift; sourceTree = "<group>"; };
 		A20000000000000000000015 /* SlideDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlideDetector.swift; sourceTree = "<group>"; };
 		A20000000000000000000016 /* FrameOCRService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameOCRService.swift; sourceTree = "<group>"; };
+		A20000000000000000000017 /* AnalysisPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisPipeline.swift; sourceTree = "<group>"; };
+		A20000000000000000000018 /* AnalysisModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisModel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -77,6 +81,8 @@
 				A20000000000000000000014 /* LocalTranscriber.swift */,
 				A20000000000000000000015 /* SlideDetector.swift */,
 				A20000000000000000000016 /* FrameOCRService.swift */,
+				A20000000000000000000017 /* AnalysisPipeline.swift */,
+				A20000000000000000000018 /* AnalysisModel.swift */,
 				A20000000000000000000005 /* Assets.xcassets */,
 			);
 			path = Converter;
@@ -164,6 +170,8 @@
 				A10000000000000000000013 /* LocalTranscriber.swift in Sources */,
 				A10000000000000000000014 /* SlideDetector.swift in Sources */,
 				A10000000000000000000015 /* FrameOCRService.swift in Sources */,
+				A10000000000000000000016 /* AnalysisPipeline.swift in Sources */,
+				A10000000000000000000017 /* AnalysisModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
