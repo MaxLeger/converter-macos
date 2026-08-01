@@ -140,13 +140,25 @@ enum FrameSignatureBuilder {
         let count = Double(pixels.count)
         histogram = histogram.map { $0 / count }
 
+        let comparisonWidth = 32
+        let comparisonHeight = 18
         var downscaled: [UInt8] = []
-        downscaled.reserveCapacity(64)
-        for y in 0..<8 {
-            for x in 0..<8 {
-                let sourceX = min(width - 1, (x * width + width / 2) / 8)
-                let sourceY = min(height - 1, (y * height + height / 2) / 8)
-                downscaled.append(pixels[sourceY * width + sourceX])
+        downscaled.reserveCapacity(comparisonWidth * comparisonHeight)
+        for gridY in 0..<comparisonHeight {
+            let startY = gridY * height / comparisonHeight
+            let endY = max(startY + 1, (gridY + 1) * height / comparisonHeight)
+            for gridX in 0..<comparisonWidth {
+                let startX = gridX * width / comparisonWidth
+                let endX = max(startX + 1, (gridX + 1) * width / comparisonWidth)
+                var total = 0
+                var sampleCount = 0
+                for sourceY in startY..<min(endY, height) {
+                    for sourceX in startX..<min(endX, width) {
+                        total += Int(pixels[sourceY * width + sourceX])
+                        sampleCount += 1
+                    }
+                }
+                downscaled.append(UInt8(total / max(1, sampleCount)))
             }
         }
 

@@ -121,7 +121,7 @@ AVFoundation loads the local asset and checks that it is readable, has a positiv
 - The app requests speech-recognition authorization with `NSSpeechRecognitionUsageDescription` before model preparation.
 - `SpeechTranscriber` uses `.timeIndexedTranscriptionWithAlternatives` for the current locale or the closest supported locale.
 - `AssetInventory.assetInstallationRequest(supporting:)` installs a missing local language asset after the user has initiated analysis.
-- Final attributed results are split using their `audioTimeRange` attributes. Adjacent tokens are merged into readable segments when the gap is at most `0.8` seconds and the accumulated segment is under `18` seconds; punctuation also closes a segment.
+- Each final result uses its time-indexed range. Adjacent results are merged into readable segments when the gap is at most `0.8` seconds and the accumulated segment is under `18` seconds; terminal punctuation also closes a segment.
 - Duplicate volatile/final results are removed by timestamp and normalized text. Exported segments are ordered, nonempty, clamped to media duration, and nonoverlapping.
 
 ### 3. Detect stable visual changes
@@ -132,16 +132,16 @@ The detector intentionally avoids inference on every frame:
 2. Each sample is normalized to 160×90 and converted into:
    - a 64-bit difference hash,
    - a normalized 32-bin luminance histogram,
-   - a normalized downscaled luma plane for a structural/MSE-style comparison.
+   - a normalized 32×18 block-averaged luma plane for a structural/MSE-style comparison.
 3. A sample is materially different from the accepted slide when either:
-   - Hamming distance is at least `10` and histogram distance is at least `0.18`, or
-   - Hamming distance is at least `10` and normalized pixel difference is at least `0.14`, or
-   - the weighted score `0.45*hash + 0.30*histogram + 0.25*pixel` is at least `0.42`.
+   - Hamming distance is at least `2` and histogram distance is at least `0.012`, or
+   - Hamming distance is at least `2` and normalized pixel difference is at least `0.008`, or
+   - the weighted score `0.45*hash + 0.30*histogram + 0.25*pixel` is at least `0.08`.
 4. A possible new slide is accepted only after two consecutive samples are similar to each other but materially different from the prior accepted slide.
 5. Accepted slide boundaries must be at least `2.5` seconds apart. Shorter changes are treated as animation, cursor movement, or transition noise.
 6. The first stable sample is always retained. A video with no accepted changes yields exactly one interval. The final interval ends at media duration.
 
-The first candidate timestamp becomes the new interval start; the second stable candidate is its representative image. This avoids exporting a fade or half-rendered transition. Thresholds are named settings in `SlideDetectionConfiguration` and are covered by synthetic-signature tests so they can be tuned without changing control flow.
+The first candidate timestamp becomes the new interval start; the second stable candidate is its representative image. This avoids exporting a fade or half-rendered transition. Thresholds are named settings in `SlideDetectionConfiguration` and are covered by synthetic-signature and narrated four-slide sample tests. The sample calibration deliberately pairs hash changes with histogram or block-luma changes, so codec noise in a single metric does not create a boundary.
 
 ### 4. OCR representative frames
 

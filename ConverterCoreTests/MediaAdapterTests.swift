@@ -127,7 +127,7 @@ final class MediaAdapterTests: XCTestCase {
         let signature = try FrameSignatureBuilder.make(from: cgImage)
 
         XCTAssertEqual(signature.luminanceHistogram.count, 32)
-        XCTAssertEqual(signature.lumaPixels.count, 64)
+        XCTAssertEqual(signature.lumaPixels.count, 576)
         XCTAssertEqual(signature.luminanceHistogram.reduce(0, +), 1, accuracy: 0.0001)
     }
 

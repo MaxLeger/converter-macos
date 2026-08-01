@@ -4,5 +4,7 @@ build/
 build-*/
 DerivedData/
 samples/*.mp4
+!samples/slide-deck-demo.mp4
 samples/*.aiff
 samples/generated/
+dist/

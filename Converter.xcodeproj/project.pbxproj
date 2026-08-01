@@ -216,7 +216,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Converter transcribes media you choose using on-device speech recognition.";
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.maxleger.Converter;
 				PRODUCT_NAME = "Converter";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -238,7 +238,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Converter transcribes media you choose using on-device speech recognition.";
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.maxleger.Converter;
 				PRODUCT_NAME = "Converter";
 				SWIFT_EMIT_LOC_STRINGS = YES;

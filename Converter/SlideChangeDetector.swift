@@ -20,10 +20,10 @@ struct SlideDetectionConfiguration: Equatable, Sendable {
     let requiredStableSamples: Int
 
     static let standard = SlideDetectionConfiguration(
-        minimumHammingDistance: 10,
-        minimumHistogramDistance: 0.18,
-        minimumPixelDifference: 0.14,
-        minimumWeightedScore: 0.42,
+        minimumHammingDistance: 2,
+        minimumHistogramDistance: 0.012,
+        minimumPixelDifference: 0.008,
+        minimumWeightedScore: 0.08,
         minimumSlideDuration: 2.5,
         requiredStableSamples: 2
     )

@@ -221,9 +221,9 @@ Expected: FAIL because signature metrics and stable detection do not exist.
 let score = 0.45 * metrics.normalizedHash
           + 0.30 * metrics.histogramDistance
           + 0.25 * metrics.pixelDifference
-let changed = (metrics.hamming >= 10 && metrics.histogramDistance >= 0.18)
-           || (metrics.hamming >= 10 && metrics.pixelDifference >= 0.14)
-           || score >= 0.42
+let changed = (metrics.hamming >= 2 && metrics.histogramDistance >= 0.012)
+           || (metrics.hamming >= 2 && metrics.pixelDifference >= 0.008)
+           || score >= 0.08
 ```
 
 Track `accepted`, `pending`, and `pendingCount`. Accept only two candidate samples similar to each other, different from `accepted`, and at least `2.5` seconds after the last boundary. Preserve first and final intervals.
