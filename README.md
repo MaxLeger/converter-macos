@@ -5,7 +5,7 @@ Converter downloads permitted media as MP3 or MP4, then lets you analyze the sav
 ## Requirements
 
 - macOS 13 or newer for MP3/MP4 downloading
-- macOS 26 or newer for local transcription, slide analysis, OCR, and digest generation
+- macOS 26 or newer for local transcription, slide analysis, and OCR
 - Xcode 26 to build the current project
 - `yt-dlp` and FFmpeg, installed by `setup.command`
 
@@ -38,18 +38,20 @@ The first transcription may ask for Speech Recognition permission and may downlo
 - A new slide must remain stable for two samples and respect a 2.5-second minimum interval, filtering out brief animations and transitions.
 - Only accepted representative slides are saved and sent to Apple's local Vision OCR.
 - Transcript segments are assigned to the slide interval with the greatest time overlap.
-- Apple's on-device language model writes combined notes when available. A deterministic extractive digest is always available as a fallback.
 
 ## Export bundle
 
 Analysis is written beside the source media in a timestamped folder:
 
-- `manifest.json` — schema, source, warnings, and file inventory
-- `analysis.json` — complete machine-readable result
-- `transcript.json`, `transcript.txt`, `transcript.srt` — timestamped transcript
-- `slides.json` and `slides/slide-###.jpg` — visual timeline, OCR, and representative images
-- `aligned.json` — transcript grouped by active slide interval
-- `notes.md` — readable combined summary with timestamps and slide images
+```text
+Lecture Analysis 2026-.../
+├── transcript.json
+├── aligned.json
+└── slides/
+    └── slide-###.jpg
+```
+
+`aligned.json` may include OCR as optional metadata. The representative images and their associated transcript are authoritative. No summaries or original video are exported.
 
 The exporter stages and validates the complete bundle before publishing it, and adds a suffix instead of overwriting an existing result.
 
@@ -67,6 +69,6 @@ SWIFTPM_MODULECACHE_OVERRIDE="$PWD/.build/swiftpm-cache" \
 swift test --disable-sandbox
 ```
 
-The suite covers download argument compatibility and final-path handoff, slide-change thresholds and debounce, timestamp alignment, digest fallback, complete atomic exports, cancellation, monotonic progress, and the separate explicit-start analysis state.
+The suite covers download argument compatibility and final-path handoff, slide-change thresholds and debounce, timestamp alignment, minimal atomic exports, cancellation, monotonic progress, and the separate explicit-start analysis state.
 
 Use only with media you own, public-domain media, or content you have permission to download.

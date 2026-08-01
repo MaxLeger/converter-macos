@@ -1,5 +1,7 @@
 # Layered Video Analysis Design
 
+> Superseded by [Minimal Lecture Export Design](2026-08-01-minimal-lecture-export-design.md).
+
 ## Goal
 
 Upgrade Converter without disturbing its existing MP3/MP4 workflow. A successful video download becomes an input to a separate, explicitly started analysis job that transcribes the complete recording, identifies stable visual sections, OCRs representative frames, aligns speech to those sections, and exports a combined digest.
