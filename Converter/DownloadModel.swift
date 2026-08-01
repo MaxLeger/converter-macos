@@ -20,6 +20,7 @@ final class DownloadModel: ObservableObject {
     @Published private(set) var completedArtifacts: [DownloadedArtifact] = []
 
     private var activeProcess: Process?
+    private var activeRunID: UUID?
     private var pendingDownloadedPaths: [String] = []
 
     init() {
@@ -41,6 +42,7 @@ final class DownloadModel: ObservableObject {
     }
 
     func startDownload() {
+        guard !isRunning else { return }
         let cleanedURL = urlText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let url = URL(string: cleanedURL), let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme) else {
             showAlert("Paste a valid http or https URL.")
@@ -62,6 +64,8 @@ final class DownloadModel: ObservableObject {
         statusText = "Starting…"
         isRunning = true
         pendingDownloadedPaths = []
+        let runID = UUID()
+        activeRunID = runID
 
         let arguments = DownloadCommandBuilder.arguments(
             options: DownloadOptions(
@@ -77,12 +81,14 @@ final class DownloadModel: ObservableObject {
         )
 
         Task {
-            await runProcess(executable: ytDLP, arguments: arguments)
+            await runProcess(executable: ytDLP, arguments: arguments, runID: runID)
         }
     }
 
     func cancel() {
         activeProcess?.terminate()
+        activeProcess = nil
+        activeRunID = nil
         appendLog("\nCancelled by user.")
         statusText = "Cancelled"
         isRunning = false
@@ -90,7 +96,8 @@ final class DownloadModel: ObservableObject {
         pendingDownloadedPaths = []
     }
 
-    private func runProcess(executable: String, arguments: [String]) async {
+    private func runProcess(executable: String, arguments: [String], runID: UUID) async {
+        guard activeRunID == runID else { return }
         let process = Process()
         let pipe = Pipe()
         process.executableURL = URL(fileURLWithPath: executable)
@@ -106,7 +113,7 @@ final class DownloadModel: ObservableObject {
 
         let reader = Task.detached(priority: .userInitiated) { [weak self] in
             for try await line in pipe.fileHandleForReading.bytes.lines {
-                await self?.handleOutput(line)
+                await self?.handleOutput(line, runID: runID)
             }
         }
 
@@ -117,6 +124,7 @@ final class DownloadModel: ObservableObject {
             }.value
             _ = await reader.result
 
+            guard activeRunID == runID else { return }
             if process.terminationStatus == 0 {
                 publishCompletedArtifacts()
                 progress = 1
@@ -129,16 +137,21 @@ final class DownloadModel: ObservableObject {
                 showAlert("The download did not complete. Review the activity log for details.")
             }
         } catch {
+            guard activeRunID == runID else { return }
             statusText = "Failed"
             appendLog("\nUnable to launch yt-dlp: \(error.localizedDescription)")
             showAlert("Unable to launch yt-dlp: \(error.localizedDescription)")
         }
 
-        activeProcess = nil
-        isRunning = false
+        if activeRunID == runID {
+            activeProcess = nil
+            activeRunID = nil
+            isRunning = false
+        }
     }
 
-    private func handleOutput(_ line: String) {
+    private func handleOutput(_ line: String, runID: UUID) {
+        guard activeRunID == runID else { return }
         if let path = DownloadOutputParser.finalPath(from: line) {
             pendingDownloadedPaths.append(path)
             appendLog("Saved: \(URL(fileURLWithPath: path).lastPathComponent)")

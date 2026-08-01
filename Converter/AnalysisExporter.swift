@@ -47,6 +47,7 @@ enum AnalysisExporter {
         beside sourceURL: URL,
         now: Date = Date()
     ) throws -> URL {
+        try Task.checkCancellation()
         let manager = FileManager.default
         let parent = sourceURL.deletingLastPathComponent()
         let staging = parent.appendingPathComponent(
@@ -66,10 +67,23 @@ enum AnalysisExporter {
                 }
             }
 
-            for slide in stagedSlides where manager.fileExists(atPath: slide.path) {
+            let stagedByFilename = Dictionary(
+                stagedSlides.map { ($0.lastPathComponent, $0) },
+                uniquingKeysWith: { first, _ in first }
+            )
+            let expectedSlideFilenames = result.slides.compactMap(\.imageFilename)
+            for filename in expectedSlideFilenames {
+                try Task.checkCancellation()
+                guard filename == URL(fileURLWithPath: filename).lastPathComponent,
+                      let slide = stagedByFilename[filename],
+                      manager.isReadableFile(atPath: slide.path) else {
+                    throw AnalysisError.exportFailed(
+                        "A representative slide image is missing: \(filename)"
+                    )
+                }
                 let destination = staging
                     .appendingPathComponent("slides", isDirectory: true)
-                    .appendingPathComponent(slide.lastPathComponent)
+                    .appendingPathComponent(filename)
                 if manager.fileExists(atPath: destination.path) {
                     try manager.removeItem(at: destination)
                 }
@@ -79,7 +93,7 @@ enum AnalysisExporter {
             let files = [
                 "manifest.json", "analysis.json", "transcript.json", "transcript.txt",
                 "transcript.srt", "slides.json", "aligned.json", "notes.md"
-            ]
+            ] + expectedSlideFilenames.map { "slides/\($0)" }
             let manifest = AnalysisManifest(
                 schemaVersion: result.schemaVersion,
                 sourcePath: result.sourcePath,
@@ -90,11 +104,13 @@ enum AnalysisExporter {
                 files: files
             )
 
+            try Task.checkCancellation()
             try writeJSON(manifest, named: "manifest.json", in: staging)
             try writeJSON(result, named: "analysis.json", in: staging)
             try writeJSON(result.transcript, named: "transcript.json", in: staging)
             try writeJSON(result.slides, named: "slides.json", in: staging)
             try writeJSON(result.alignedSections, named: "aligned.json", in: staging)
+            try Task.checkCancellation()
             try transcriptText(result.transcript).write(
                 to: staging.appendingPathComponent("transcript.txt"),
                 atomically: true,
@@ -119,6 +135,7 @@ enum AnalysisExporter {
                 _ = try JSONSerialization.jsonObject(with: data)
             }
 
+            try Task.checkCancellation()
             let destination = uniqueDestination(
                 parent: parent,
                 sourceURL: sourceURL,
@@ -128,6 +145,8 @@ enum AnalysisExporter {
             try manager.moveItem(at: staging, to: destination)
             published = true
             return destination
+        } catch is CancellationError {
+            throw CancellationError()
         } catch let error as AnalysisError {
             throw error
         } catch {

@@ -9,6 +9,50 @@ protocol FrameOCRing: Sendable {
     ) async throws -> [SlideFrame]
 }
 
+enum OCRReadingOrder {
+    static func indices(for boxes: [CGRect]) -> [Int] {
+        var rows: [Row] = []
+        let verticalOrder = boxes.indices.sorted { lhs, rhs in
+            if boxes[lhs].maxY == boxes[rhs].maxY { return lhs < rhs }
+            return boxes[lhs].maxY > boxes[rhs].maxY
+        }
+
+        for index in verticalOrder {
+            let box = boxes[index]
+            if let rowIndex = rows.firstIndex(where: { overlapsVertically(box, $0.bounds) }) {
+                rows[rowIndex].indices.append(index)
+                rows[rowIndex].bounds = rows[rowIndex].bounds.union(box)
+            } else {
+                rows.append(Row(indices: [index], bounds: box))
+            }
+        }
+
+        return rows
+            .sorted { lhs, rhs in
+                if lhs.bounds.midY == rhs.bounds.midY {
+                    return (lhs.indices.min() ?? 0) < (rhs.indices.min() ?? 0)
+                }
+                return lhs.bounds.midY > rhs.bounds.midY
+            }
+            .flatMap { row in
+                row.indices.sorted { lhs, rhs in
+                    if boxes[lhs].minX == boxes[rhs].minX { return lhs < rhs }
+                    return boxes[lhs].minX < boxes[rhs].minX
+                }
+            }
+    }
+
+    private static func overlapsVertically(_ lhs: CGRect, _ rhs: CGRect) -> Bool {
+        let overlap = max(0, min(lhs.maxY, rhs.maxY) - max(lhs.minY, rhs.minY))
+        return overlap >= min(lhs.height, rhs.height) * 0.35
+    }
+
+    private struct Row {
+        var indices: [Int]
+        var bounds: CGRect
+    }
+}
+
 struct VisionFrameOCRService: FrameOCRing {
     func recognize(
         slides: [SlideFrame],
@@ -35,13 +79,10 @@ struct VisionFrameOCRService: FrameOCRing {
             let handler = VNImageRequestHandler(url: imageURL)
             try handler.perform([request])
 
-            let observations = (request.results ?? []).sorted { lhs, rhs in
-                let verticalDifference = abs(lhs.boundingBox.midY - rhs.boundingBox.midY)
-                if verticalDifference > 0.02 {
-                    return lhs.boundingBox.midY > rhs.boundingBox.midY
-                }
-                return lhs.boundingBox.minX < rhs.boundingBox.minX
-            }
+            let rawObservations = request.results ?? []
+            let observations = OCRReadingOrder
+                .indices(for: rawObservations.map(\.boundingBox))
+                .map { rawObservations[$0] }
             let candidates = observations.compactMap { $0.topCandidates(1).first }
             slide.ocrText = candidates.map(\.string).joined(separator: "\n")
             if !candidates.isEmpty {

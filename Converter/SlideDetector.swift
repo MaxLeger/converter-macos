@@ -34,7 +34,8 @@ struct AVSlideDetector: SlideDetecting {
         )
 
         let asset = AVURLAsset(url: videoURL)
-        let generator = makeGenerator(asset: asset)
+        let samplingGenerator = makeGenerator(asset: asset, maximumSize: CGSize(width: 320, height: 180))
+        let representativeGenerator = makeGenerator(asset: asset, maximumSize: .zero)
         let count = max(1, Int(ceil(duration)))
         var samples: [FrameSample] = []
         samples.reserveCapacity(count)
@@ -42,7 +43,7 @@ struct AVSlideDetector: SlideDetecting {
         for index in 0..<count {
             try Task.checkCancellation()
             let seconds = min(Double(index), max(0, duration - 0.001))
-            let frame = try generator.copyCGImage(
+            let frame = try samplingGenerator.copyCGImage(
                 at: CMTime(seconds: seconds, preferredTimescale: 600),
                 actualTime: nil
             )
@@ -62,7 +63,7 @@ struct AVSlideDetector: SlideDetecting {
 
         for (index, interval) in intervals.enumerated() {
             try Task.checkCancellation()
-            let frame = try generator.copyCGImage(
+            let frame = try representativeGenerator.copyCGImage(
                 at: CMTime(seconds: interval.representativeTime, preferredTimescale: 600),
                 actualTime: nil
             )
@@ -91,10 +92,12 @@ struct AVSlideDetector: SlideDetecting {
         return slides
     }
 
-    private func makeGenerator(asset: AVAsset) -> AVAssetImageGenerator {
+    private func makeGenerator(asset: AVAsset, maximumSize: CGSize) -> AVAssetImageGenerator {
         let generator = AVAssetImageGenerator(asset: asset)
         generator.appliesPreferredTrackTransform = true
-        generator.maximumSize = CGSize(width: 320, height: 180)
+        if maximumSize != .zero {
+            generator.maximumSize = maximumSize
+        }
         generator.requestedTimeToleranceBefore = CMTime(seconds: 0.1, preferredTimescale: 600)
         generator.requestedTimeToleranceAfter = CMTime(seconds: 0.1, preferredTimescale: 600)
         return generator

@@ -29,7 +29,8 @@ final class AnalysisModel: ObservableObject {
     private let pipelineFactory: PipelineFactory
     private var activePipeline: (any AnalysisRunning)?
     private var analysisTask: Task<Void, Never>?
-    private var cancellationRequested = false
+    private var activeRunID: UUID?
+    private var cancelledRunID: UUID?
 
     init(pipelineFactory: @escaping PipelineFactory = AnalysisModel.liveFactory) {
         self.pipelineFactory = pipelineFactory
@@ -94,8 +95,10 @@ final class AnalysisModel: ObservableObject {
 
         do {
             let pipeline = try pipelineFactory()
+            let runID = UUID()
             activePipeline = pipeline
-            cancellationRequested = false
+            activeRunID = runID
+            cancelledRunID = nil
             state = .running
             stage = .validate
             statusText = "Starting analysis…"
@@ -108,16 +111,18 @@ final class AnalysisModel: ObservableObject {
                 guard let self else { return }
                 do {
                     let completion = try await pipeline.run(source: selectedURL) { [weak self] update in
-                        await self?.apply(update)
+                        await self?.apply(update, runID: runID)
                     }
                     try Task.checkCancellation()
-                    self.finish(completion)
+                    self.finish(completion, runID: runID)
                 } catch is CancellationError {
-                    if !self.cancellationRequested {
-                        self.finishCancelled()
-                    }
+                    self.finishCancelled(runID: runID)
                 } catch {
-                    self.fail(error)
+                    if self.cancelledRunID == runID {
+                        self.finishCancelled(runID: runID)
+                    } else {
+                        self.fail(error, runID: runID)
+                    }
                 }
             }
         } catch {
@@ -126,14 +131,13 @@ final class AnalysisModel: ObservableObject {
     }
 
     func cancel() {
-        guard isRunning else { return }
-        cancellationRequested = true
+        guard isRunning, let runID = activeRunID else { return }
+        cancelledRunID = runID
         statusText = "Cancelling…"
         analysisTask?.cancel()
         let pipeline = activePipeline
-        Task { [weak self] in
+        Task {
             await pipeline?.cancel()
-            self?.finishCancelled()
         }
     }
 
@@ -142,8 +146,8 @@ final class AnalysisModel: ObservableObject {
         NSWorkspace.shared.activateFileViewerSelecting([exportURL])
     }
 
-    private func apply(_ update: AnalysisProgress) {
-        guard state == .running else { return }
+    private func apply(_ update: AnalysisProgress, runID: UUID) {
+        guard state == .running, activeRunID == runID else { return }
         if update.stage != stage {
             appendLog(update.message)
         }
@@ -152,9 +156,12 @@ final class AnalysisModel: ObservableObject {
         statusText = update.message
     }
 
-    private func finish(_ completion: AnalysisCompletion) {
+    private func finish(_ completion: AnalysisCompletion, runID: UUID) {
+        guard activeRunID == runID else { return }
         activePipeline = nil
         analysisTask = nil
+        activeRunID = nil
+        cancelledRunID = nil
         state = .completed
         stage = .complete
         progress = 1
@@ -165,9 +172,12 @@ final class AnalysisModel: ObservableObject {
         NSSound(named: "Glass")?.play()
     }
 
-    private func finishCancelled() {
+    private func finishCancelled(runID: UUID) {
+        guard activeRunID == runID else { return }
         activePipeline = nil
         analysisTask = nil
+        activeRunID = nil
+        cancelledRunID = nil
         state = .cancelled
         stage = .idle
         progress = 0
@@ -175,9 +185,12 @@ final class AnalysisModel: ObservableObject {
         appendLog("Cancelled by user.")
     }
 
-    private func fail(_ error: Error) {
+    private func fail(_ error: Error, runID: UUID? = nil) {
+        if let runID, activeRunID != runID { return }
         activePipeline = nil
         analysisTask = nil
+        activeRunID = nil
+        cancelledRunID = nil
         state = .failed
         stage = .idle
         statusText = "Analysis failed"

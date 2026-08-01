@@ -51,6 +51,29 @@ final class AnalysisModelTests: XCTestCase {
         XCTAssertTrue(runnerWasCancelled)
     }
 
+    func testCancelWaitsForActiveRunToTerminateBeforeAllowingRestart() async throws {
+        let runner = DelayedCancellationRunner()
+        let model = AnalysisModel(pipelineFactory: { runner })
+        model.select(URL(fileURLWithPath: "/tmp/Layered Demo.mp4"))
+        model.start()
+        try await waitUntil { model.state == .running }
+        while !(await runner.hasStarted) {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+
+        model.cancel()
+        try await Task.sleep(for: .milliseconds(50))
+
+        XCTAssertEqual(model.state, .running)
+        XCTAssertEqual(model.statusText, "Cancelling…")
+        model.start()
+        let runCountWhileCancelling = await runner.runCount
+        XCTAssertEqual(runCountWhileCancelling, 1)
+
+        await runner.finishCancellation()
+        try await waitUntil { model.state == .cancelled }
+    }
+
     private func waitUntil(
         timeout: Duration = .seconds(2),
         condition: @escaping @MainActor () -> Bool
@@ -64,6 +87,31 @@ final class AnalysisModelTests: XCTestCase {
             }
             try await Task.sleep(for: .milliseconds(10))
         }
+    }
+}
+
+private actor DelayedCancellationRunner: AnalysisRunning {
+    private(set) var runCount = 0
+    private(set) var hasStarted = false
+    private var continuation: CheckedContinuation<AnalysisCompletion, Error>?
+
+    func run(
+        source: URL,
+        progress: @escaping @Sendable (AnalysisProgress) async -> Void
+    ) async throws -> AnalysisCompletion {
+        runCount += 1
+        hasStarted = true
+        await progress(AnalysisProgress(stage: .validate, fraction: 0.2, message: "Validating"))
+        return try await withCheckedThrowingContinuation { continuation in
+            self.continuation = continuation
+        }
+    }
+
+    func cancel() async { }
+
+    func finishCancellation() {
+        continuation?.resume(throwing: CancellationError())
+        continuation = nil
     }
 }
 

@@ -131,6 +131,17 @@ final class MediaAdapterTests: XCTestCase {
         XCTAssertEqual(signature.luminanceHistogram.reduce(0, +), 1, accuracy: 0.0001)
     }
 
+    func testOCRReadingOrderGroupsRowsThenSortsHorizontally() {
+        let boxes = [
+            CGRect(x: 0.62, y: 0.80, width: 0.22, height: 0.10),
+            CGRect(x: 0.12, y: 0.59, width: 0.24, height: 0.10),
+            CGRect(x: 0.10, y: 0.81, width: 0.30, height: 0.10),
+            CGRect(x: 0.58, y: 0.60, width: 0.25, height: 0.10)
+        ]
+
+        XCTAssertEqual(OCRReadingOrder.indices(for: boxes), [2, 0, 1, 3])
+    }
+
     private func makeVideoFixture() throws -> (root: URL, video: URL) {
         let root = try makeTemporaryDirectory()
         let colors: [NSColor] = [.systemBlue, .systemGreen, .systemRed]
