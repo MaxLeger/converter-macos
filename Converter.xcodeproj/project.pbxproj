@@ -16,6 +16,11 @@
 		A10000000000000000000008 /* SlideChangeDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* SlideChangeDetector.swift */; };
 		A10000000000000000000009 /* DigestGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* DigestGenerator.swift */; };
 		A10000000000000000000010 /* AnalysisExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011 /* AnalysisExporter.swift */; };
+		A10000000000000000000011 /* ProcessRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012 /* ProcessRunner.swift */; };
+		A10000000000000000000012 /* MediaInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013 /* MediaInspector.swift */; };
+		A10000000000000000000013 /* LocalTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* LocalTranscriber.swift */; };
+		A10000000000000000000014 /* SlideDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* SlideDetector.swift */; };
+		A10000000000000000000015 /* FrameOCRService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* FrameOCRService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -30,6 +35,11 @@
 		A20000000000000000000009 /* SlideChangeDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlideChangeDetector.swift; sourceTree = "<group>"; };
 		A20000000000000000000010 /* DigestGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DigestGenerator.swift; sourceTree = "<group>"; };
 		A20000000000000000000011 /* AnalysisExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisExporter.swift; sourceTree = "<group>"; };
+		A20000000000000000000012 /* ProcessRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessRunner.swift; sourceTree = "<group>"; };
+		A20000000000000000000013 /* MediaInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaInspector.swift; sourceTree = "<group>"; };
+		A20000000000000000000014 /* LocalTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalTranscriber.swift; sourceTree = "<group>"; };
+		A20000000000000000000015 /* SlideDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlideDetector.swift; sourceTree = "<group>"; };
+		A20000000000000000000016 /* FrameOCRService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameOCRService.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -62,6 +72,11 @@
 				A20000000000000000000009 /* SlideChangeDetector.swift */,
 				A20000000000000000000010 /* DigestGenerator.swift */,
 				A20000000000000000000011 /* AnalysisExporter.swift */,
+				A20000000000000000000012 /* ProcessRunner.swift */,
+				A20000000000000000000013 /* MediaInspector.swift */,
+				A20000000000000000000014 /* LocalTranscriber.swift */,
+				A20000000000000000000015 /* SlideDetector.swift */,
+				A20000000000000000000016 /* FrameOCRService.swift */,
 				A20000000000000000000005 /* Assets.xcassets */,
 			);
 			path = Converter;
@@ -144,6 +159,11 @@
 				A10000000000000000000008 /* SlideChangeDetector.swift in Sources */,
 				A10000000000000000000009 /* DigestGenerator.swift in Sources */,
 				A10000000000000000000010 /* AnalysisExporter.swift in Sources */,
+				A10000000000000000000011 /* ProcessRunner.swift in Sources */,
+				A10000000000000000000012 /* MediaInspector.swift in Sources */,
+				A10000000000000000000013 /* LocalTranscriber.swift in Sources */,
+				A10000000000000000000014 /* SlideDetector.swift in Sources */,
+				A10000000000000000000015 /* FrameOCRService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

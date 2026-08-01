@@ -128,3 +128,14 @@ struct AnalysisCompletion: Sendable {
     let exportURL: URL
     let result: AnalysisResult
 }
+
+struct MediaInfo: Equatable, Sendable {
+    let duration: Double
+    let hasAudio: Bool
+    let hasVideo: Bool
+}
+
+struct TranscriptionOutput: Equatable, Sendable {
+    let segments: [TranscriptSegment]
+    let localeIdentifier: String?
+}
